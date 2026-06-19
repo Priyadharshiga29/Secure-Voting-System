@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Secure Online Voting</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="container">
+
+  <!-- LEFT PANEL: RULES -->
+  <div class="info-panel">
+    <h2>📜 Voting Rules</h2>
+    <ul>
+      <li>Only eligible voters can vote</li>
+      <li>Each voter can vote only once</li>
+      <li>All votes are encrypted</li>
+      <li>No modification after submission</li>
+      <li>Admin access is monitored</li>
+    </ul>
+  </div>
+
+  <!-- RIGHT PANEL: VOTER FORM -->
+  <div class="form-panel">
+    <h2>🗳️ Voter Authentication</h2>
+    <input type="text" id="name" placeholder="Full Name">
+    <input type="date" id="dob">
+    <input type="text" id="voterID" placeholder="Voter ID">
+    <input type="password" id="aadhaar" placeholder="Aadhaar (Last 4 digits)">
+    <button onclick="verifyVoter()">Verify & Proceed</button>
+
+    <div id="vote-section" style="display:none">
+      <h3>Cast Your Vote</h3>
+      <select id="candidate">
+        <option value="Candidate A">Candidate A</option>
+        <option value="Candidate B">Candidate B</option>
+        <option value="Candidate C">Candidate C</option>
+      </select>
+      <button onclick="castVote()">Vote Now</button>
+    </div>
+    <p id="message"></p>
+  </div>
+
+</div>
+<script src="script.js"></script>
+</body>
+</html>

@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Admin Dashboard - Secure Voting</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="container">
+
+  <!-- LEFT PANEL: Admin Rules -->
+  <div class="info-panel">
+    <h2>🔒 Admin Rules</h2>
+    <ul>
+      <li>Admin can view all votes</li>
+      <li>Cannot modify voter votes</li>
+      <li>All operations are logged</li>
+      <li>Election status monitored in real-time</li>
+      <li>Dashboard updates automatically</li>
+    </ul>
+  </div>
+
+  <!-- RIGHT PANEL: Login / Dashboard -->
+  <div class="form-panel">
+    <h2>👑 Admin Login</h2>
+
+    <!-- LOGIN FORM -->
+    <div id="login-section">
+      <input type="text" id="username" placeholder="Username">
+      <input type="password" id="password" placeholder="Password">
+      <button onclick="loginAdmin()">Login</button>
+    </div>
+
+    <!-- DASHBOARD -->
+    <div id="dashboard" style="display:none; margin-top:20px;">
+      <h2>📊 Election Dashboard</h2>
+
+      <!-- Stats -->
+      <p>Total Voters: <span id="total-voters">0</span></p>
+      <p>Total Votes Cast: <span id="total-votes">0</span></p>
+
+      <!-- Candidate Votes -->
+      <div id="candidate-votes"></div>
+
+      <!-- Buttons -->
+      <button onclick="showResults()">View Live Results</button>
+      <button onclick="logoutAdmin()" style="margin-top:10px;">Logout</button>
+    </div>
+
+  </div>
+
+</div>
+
+<script src="script.js"></script>
+<script>
+const API = "http://localhost:5000"; // change if your backend uses different port
+
+// Admin Login
+function loginAdmin() {
+    const username = document.getElementById('username').value;
+    const password = document.getElementById('password').value;
+
+    fetch(`${API}/admin/login`, {
+        method: "POST",
+        headers: {"Content-Type":"application/json"},
+        body: JSON.stringify({ username, password })
+    })
+    .then(res => res.json())
+    .then(data => {
+        if(data.success){
+            document.getElementById('login-section').style.display = 'none';
+            document.getElementById('dashboard').style.display = 'block';
+            updateDashboard();
+            setInterval(updateDashboard, 3000); // refresh every 3 sec
+        } else {
+            alert("Login Failed: Wrong Username or Password");
+        }
+    });
+}
+
+// Update Dashboard
+function updateDashboard() {
+    fetch(`${API}/results`)
+        .then(res => res.json())
+        .then(votesData => {
+            // Total votes
+            const totalVotes = Object.values(votesData).reduce((a,b)=>a+b,0);
+            document.getElementById('total-votes').innerText = totalVotes;
+
+            // Total voters
+            fetch(`${API}/voter/login`) // workaround: all voters are stored in backend
+            .then(res => res.json())
+            .then(allVoters => {
+                document.getElementById('total-voters').innerText = allVoters.voters.length;
+            });
+
+            // Candidate votes
+            const candidateDiv = document.getElementById('candidate-votes');
+            candidateDiv.innerHTML = '';
+            for(const candidate in votesData){
+                const votes = votesData[candidate];
+                const card = document.createElement('div');
+                card.className = "result-card";
+                card.innerHTML = `
+                    <h3>${candidate} - ${votes} votes</h3>
+                    <div class="bar" style="width:${votes*10}px">${votes}</div>
+                `;
+                candidateDiv.appendChild(card);
+            }
+        });
+}
+
+// View live results page
+function showResults() {
+    window.open('results.html', '_blank');
+}
+
+// Logout
+function logoutAdmin() {
+    document.getElementById('dashboard').style.display = 'none';
+    document.getElementById('login-section').style.display = 'block';
+}
+</script>
+</body>
+</html>
